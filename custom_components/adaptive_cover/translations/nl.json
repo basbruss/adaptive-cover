@@ -3,9 +3,15 @@
   "config": {
     "step": {
       "user": {
+        "menu_options": {
+          "cover_entry": "Zonweringsgroep toevoegen (verticaal / horizontaal / kantelen)",
+          "all_blinds": "Overkoepelende 'Alle zonwering' toevoegen (één per integratie)"
+        }
+      },
+      "cover_entry": {
         "data": {
           "name": "Naam",
-          "blueprint": "Voeg blueprint toe aan HomeAssistant",
+          "blueprint": "Blueprint toevoegen aan Home Assistant",
           "mode": "Type zonwering"
         }
       },
@@ -21,6 +27,7 @@
           "end_entity": "Entiteit die eindtijd aangeeft",
           "manual_threshold": "Minimale handmatige overschrijfdrempel",
           "manual_ignore_intermediate": "Negeer tussenliggende posities tijdens handmatige overschrijving (openen en sluiten)",
+          "never_auto_correct": "Nooit automatisch corrigeren na handmatige bediening",
           "opening_entity": "Raam- of deursensor (optioneel)",
           "return_sunset": "Zorg ervoor dat de positie altijd wordt aangepast naar de standaard zonsonderganginstelling tegen het eindtijdstip. Dit is vooral handig wanneer het eindtijdstip voor de daadwerkelijke zonsondergang valt.",
           "notify_delay": "Vertraging melding vóór sluiten",
@@ -35,6 +42,7 @@
           "manual_override_reset": "Optie om de duur van handmatige overschrijving na elke handmatige aanpassing te resetten; als dit is uitgeschakeld, geldt de duur alleen voor de eerste handmatige aanpassing",
           "end_time": "Eindtijd voor elke dag; na deze tijd blijft de bekleding stationair",
           "end_entity": "Entiteit die de status van de eindtijd vertegenwoordigt, die de hierboven ingestelde statische eindtijd overschrijft. Handig voor het automatiseren van de eindtijd met een entiteit",
+          "never_auto_correct": "Handmatige bediening van zonwering waarbij dit is ingeschakeld wordt alleen opgeheven door een expliciete actie, nooit door de automatische timer.",
           "notify_delay": "Aantal seconden tussen het event adaptive_cover_will_close en de daadwerkelijke beweging wanneer de integratie een bekleding automatisch sluit. Handmatige commando's, scènes en de beveiligingsmodus worden nooit vertraagd. 0 schakelt de functie uit.",
           "notify_threshold": "Positie waarop of waaronder een beweging als sluiten telt. De melding wordt alleen verstuurd wanneer de bekleding van boven deze waarde naar deze waarde of lager gaat.",
           "opening_entity": "Contactsensor van een raam of deur. Zolang deze open meldt, sluit de integratie deze bekleding niet automatisch. Een onbekende of onbeschikbare sensor telt als open, zodat een lege batterij de bescherming verzwakt in plaats van te sluiten voor een open deur."
@@ -60,6 +68,7 @@
           "inverse_state": "Draai de status om (nodig voor sommige covers die omgekeerde percentages hanteren)",
           "sunset_position": "Zonsondergang Posistie",
           "sunset_offset": "Afwijking Zonsondergang",
+          "sunrise_offset": "Afwijking Zonsopkomst",
           "climate_mode": "Klimaatmodus",
           "blind_spot": "Configureer schaduwzone",
           "min_elevation": "Minimale zonhoogte",
@@ -98,10 +107,11 @@
           "temp_high": "Maximale comfort temperatuur",
           "default_percentage_winter": "Standaardpositie — winter (optioneel)",
           "default_percentage_summer": "Standaardpositie — zomer (optioneel)",
-          "lux_entity": "Lux sensor (optioneel)",
-          "lux_threshold": "Lux drempelwaarde",
-          "irradiance_entity": "Stralingsintensiteit sensor (optioneel)",
-          "irradiance_threshold": "Stralingsintensiteit drempelwaarde",
+          "transparent_blind": "Transparante zonwering",
+          "lux_entity": "Luxsensor (optioneel)",
+          "lux_threshold": "Luxdrempel",
+          "irradiance_entity": "Stralingssensor (optioneel)",
+          "irradiance_threshold": "Stralingsdrempel",
           "outside_threshold": "Minimale buitentemperatuur voor zomermodus"
         },
         "data_description": {
@@ -112,6 +122,7 @@
           "temp_high": "Maximale comfortabele temperatuur",
           "default_percentage_winter": "Positie wanneer de zon niet voor het raam staat en de winterstand (verwarmen) actief is. Laat leeg om de standaardpositie te gebruiken.",
           "default_percentage_summer": "Positie wanneer de zon niet voor het raam staat en de zomerstand (koelen) actief is. Laat leeg om de standaardpositie te gebruiken.",
+          "transparent_blind": "De zonwering is transparant en moet altijd volledig sluiten als de zomermodus actief is",
           "lux_entity": "Gebruik lux-sensor om te bepalen of de cover schittering moet verminderen in aanwezigheidsmodus",
           "lux_threshold": "Drempelwaarde voor lux-sensor, boven deze waarde moet schittering worden verminderd",
           "irradiance_entity": "Gebruik stralingsintensiteitssensor om te bepalen of de cover schittering moet verminderen in aanwezigheidsmodus",
@@ -150,6 +161,7 @@
           "inverse_state": "Draai de status om (nodig voor sommige covers die omgekeerde percentages hanteren)",
           "sunset_position": "Zonsondergang Posistie",
           "sunset_offset": "Afwijking Zonsondergang",
+          "sunrise_offset": "Afwijking Zonsopkomst",
           "climate_mode": "Klimaat Modus",
           "blind_spot": "Configureer schaduwzone",
           "min_elevation": "Minimale zonhoogte",
@@ -198,6 +210,7 @@
           "inverse_state": "Draai de status om (nodig voor sommige covers die omgekeerde percentages hanteren)",
           "sunset_position": "Zonsondergang Posistie",
           "sunset_offset": "Afwijking Zonsondergang",
+          "sunrise_offset": "Afwijking Zonsopkomst",
           "climate_mode": "Klimaat Modus",
           "tilt_mode": "Type beweging",
           "blind_spot": "Configureer schaduwzone",
@@ -304,6 +317,10 @@
         "description": "Voeg configuratie variabelen toe",
         "title": "Schuin scherm (dakraam / Velux)"
       }
+    },
+    "abort": {
+      "single_instance_allowed": "Er kan maar één overkoepelende 'Alle zonwering' worden ingesteld.",
+      "hub_no_options": "De overkoepelende 'Alle zonwering' heeft geen opties per zonwering."
     }
   },
   "options": {
@@ -314,6 +331,7 @@
           "blind": "Pas parameters van de zonwering aan",
           "climate": "Bewerk Klimaatconfiguratie",
           "weather": "Bewerk Weercondities",
+          "blind_spot": "Configureer schaduwzone",
           "interp": "Pas bereik aan"
         }
       },
@@ -329,6 +347,7 @@
           "manual_override_reset": "Reset handmatige overschrijvingsduur",
           "manual_threshold": "Minimale handmatige overschrijfdrempel",
           "manual_ignore_intermediate": "Negeer tussenliggende posities tijdens handmatige overschrijving (openen en sluiten)",
+          "never_auto_correct": "Nooit automatisch corrigeren na handmatige bediening",
           "opening_entity": "Raam- of deursensor (optioneel)",
           "return_sunset": "Zorg ervoor dat de positie altijd wordt aangepast naar de standaard zonsonderganginstelling tegen het eindtijdstip. Dit is vooral handig wanneer het eindtijdstip voor de daadwerkelijke zonsondergang valt.",
           "notify_delay": "Vertraging melding vóór sluiten",
@@ -341,9 +360,9 @@
           "start_entity": "Entiteit die de status van de starttijd vertegenwoordigt, die de hierboven ingestelde statische starttijd overschrijft. Handig voor het automatiseren van de starttijd met een entiteit",
           "manual_override_duration": "De duur van handmatige bediening voordat wordt teruggekeerd naar automatische bediening",
           "manual_override_reset": "Optie om de duur van handmatige overschrijving na elke handmatige aanpassing te resetten; als dit is uitgeschakeld, geldt de duur alleen voor de eerste handmatige aanpassing",
-          "return_sunset": "Zorg ervoor dat de positie altijd wordt aangepast naar de standaard zonsonderganginstelling tegen het eindtijdstip. Dit is vooral handig wanneer het eindtijdstip voor de daadwerkelijke zonsondergang valt.",
           "end_time": "Eindtijd voor elke dag; na deze tijd blijft de bekleding stationair",
           "end_entity": "Entiteit die de status van de eindtijd vertegenwoordigt, die de hierboven ingestelde statische eindtijd overschrijft. Handig voor het automatiseren van de eindtijd met een entiteit",
+          "never_auto_correct": "Handmatige bediening van zonwering waarbij dit is ingeschakeld wordt alleen opgeheven door een expliciete actie, nooit door de automatische timer.",
           "notify_delay": "Aantal seconden tussen het event adaptive_cover_will_close en de daadwerkelijke beweging wanneer de integratie een bekleding automatisch sluit. Handmatige commando's, scènes en de beveiligingsmodus worden nooit vertraagd. 0 schakelt de functie uit.",
           "notify_threshold": "Positie waarop of waaronder een beweging als sluiten telt. De melding wordt alleen verstuurd wanneer de bekleding van boven deze waarde naar deze waarde of lager gaat.",
           "opening_entity": "Contactsensor van een raam of deur. Zolang deze open meldt, sluit de integratie deze bekleding niet automatisch. Een onbekende of onbeschikbare sensor telt als open, zodat een lege batterij de bescherming verzwakt in plaats van te sluiten voor een open deur."
@@ -369,6 +388,7 @@
           "inverse_state": "Draai de status om (nodig voor sommige covers die omgekeerde percentages hanteren)",
           "sunset_position": "Zonsondergang Posistie",
           "sunset_offset": "Afwijking Zonsondergang",
+          "sunrise_offset": "Afwijking Zonsopkomst",
           "climate_mode": "Klimaatmodus",
           "blind_spot": "Configureer schaduwzone",
           "min_elevation": "Minimale zonhoogte",
@@ -407,6 +427,11 @@
           "temp_high": "Maximale comfort temperatuur",
           "default_percentage_winter": "Standaardpositie — winter (optioneel)",
           "default_percentage_summer": "Standaardpositie — zomer (optioneel)",
+          "transparent_blind": "Transparante zonwering",
+          "lux_entity": "Luxsensor (optioneel)",
+          "lux_threshold": "Luxdrempel",
+          "irradiance_entity": "Stralingssensor (optioneel)",
+          "irradiance_threshold": "Stralingsdrempel",
           "outside_threshold": "Minimale buitentemperatuur voor zomermodus"
         },
         "data_description": {
@@ -416,7 +441,12 @@
           "temp_low": "Minimale comfortabele temperatuur",
           "temp_high": "Maximale comfortabele temperatuur",
           "default_percentage_winter": "Positie wanneer de zon niet voor het raam staat en de winterstand (verwarmen) actief is. Laat leeg om de standaardpositie te gebruiken.",
-          "default_percentage_summer": "Positie wanneer de zon niet voor het raam staat en de zomerstand (koelen) actief is. Laat leeg om de standaardpositie te gebruiken."
+          "default_percentage_summer": "Positie wanneer de zon niet voor het raam staat en de zomerstand (koelen) actief is. Laat leeg om de standaardpositie te gebruiken.",
+          "transparent_blind": "De zonwering is transparant en moet altijd volledig sluiten als de zomermodus actief is",
+          "lux_entity": "Gebruik een luxsensor om te bepalen of de zonwering verblinding moet verminderen in aanwezigheidsmodus",
+          "lux_threshold": "Drempelwaarde voor de luxsensor; boven deze waarde moet verblinding worden verminderd",
+          "irradiance_entity": "Gebruik een stralingssensor om te bepalen of de zonwering verblinding moet verminderen in aanwezigheidsmodus",
+          "irradiance_threshold": "Drempelwaarde voor de stralingssensor; boven deze waarde moet verblinding worden verminderd"
         },
         "description": "Voeg additionele klimaat configuratie variabelen toe. Weer and Aanwezigheid entiteiten zijn optioneel",
         "title": "Klimaat instellingen"
@@ -451,6 +481,7 @@
           "inverse_state": "Draai de status om (nodig voor sommige covers die omgekeerde percentages hanteren)",
           "sunset_position": "Zonsondergang Posistie",
           "sunset_offset": "Afwijking Zonsondergang",
+          "sunrise_offset": "Afwijking Zonsopkomst",
           "climate_mode": "Klimaat Modus",
           "blind_spot": "Configureer schaduwzone",
           "min_elevation": "Minimale zonhoogte",
@@ -499,6 +530,7 @@
           "inverse_state": "Draai de status om (nodig voor sommige covers die omgekeerde percentages hanteren)",
           "sunset_position": "Zonsondergang Posistie",
           "sunset_offset": "Afwijking Zonsondergang",
+          "sunrise_offset": "Afwijking Zonsopkomst",
           "climate_mode": "Klimaat Modus",
           "tilt_mode": "Type beweging",
           "blind_spot": "Configureer schaduwzone",
@@ -605,6 +637,9 @@
         "description": "Voeg configuratie variabelen toe",
         "title": "Schuin scherm (dakraam / Velux)"
       }
+    },
+    "abort": {
+      "hub_no_options": "De overkoepelende 'Alle zonwering' heeft geen opties per zonwering."
     }
   },
   "selector": {
@@ -620,6 +655,24 @@
       "options": {
         "mode1": "eenrichting (0% = dicht / 100% = open)",
         "mode2": "twee-richtings (0% = dicht / 50% = open / 100% = dicht)"
+      }
+    }
+  },
+  "entity": {
+    "select": {
+      "adaptive_control_mode": {
+        "name": "Besturingsmodus",
+        "state": {
+          "auto": "Automatisch",
+          "off": "Uit",
+          "all_open": "Alles open",
+          "all_closed": "Alles dicht"
+        }
+      }
+    },
+    "switch": {
+      "security_toggle": {
+        "name": "Beveiligingsmodus"
       }
     }
   }
