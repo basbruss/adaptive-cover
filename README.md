@@ -154,12 +154,12 @@ flowchart TD
     PRES -- "No" --> PNONE["min_position or 0%"]
 
     PRES -- "Yes" --> WCHECK{"❄️ WINTER?\ntemp_winter < temp_low\ntemp_winter = inside preferred\n              outside as fallback"}
-    WCHECK -- Yes --> OPEN["🪟 Open fully (100%)\nsolar gain"]
+    WCHECK -- Yes --> OPEN["🪟 Open fully (100%)\nawning: retract (0%)\nsolar gain"]
 
     WCHECK -- No --> SCHECK{"🌡️ SUMMER?\ntemp_summer > temp_high\nAND outside_high\ntemp_summer = outside if temp_switch=ON\n              else inside\noutside_high = outside > temp_summer_outside\n              (True if not configured)"}
     SCHECK -- Yes --> TRANSP{"Transparent / perforated blind?\n(filters only —\ncannot fully block heat)"}
     TRANSP -- "Yes\n(filter only)" --> CALC
-    TRANSP -- "No\n(opaque)" --> CLOSE["🪟 Close fully (0%)\nblock heat"]
+    TRANSP -- "No\n(opaque)" --> CLOSE["🪟 Close fully (0%)\nawning: extend (100%)\nblock heat"]
 
     SCHECK -- "No\n(intermediate)" --> LIGHT{"Not sunny? — OR of 3 conditions\n① lux ≤ threshold  (if switch ON + entity set)\n② irradiance ≤ threshold  (if switch ON + entity set)\n③ weather state not in sunny list\nAbsent/OFF sensor = neutral"}
     LIGHT -- "Yes\n(at least one true)" --> DEFAULT
@@ -217,13 +217,13 @@ This mode calculates the position based on extra parameters for presence, indoor
 
 - **Presence** (or no Presence Entity set):
 
-  - **Winter** (`temp_winter < temp_low`): Opens fully (100%) to capture solar heat.
+  - **Winter** (`temp_winter < temp_low`): Opens fully (100%) to capture solar heat. Awnings retract fully (0%).
     - `temp_winter` = indoor temperature (outdoor as fallback if indoor not configured).
   - **Summer** (`temp_summer > temp_high` AND `outside_high`): Closes or shades.
     - `temp_summer` = outdoor temperature if `temp_switch=ON`, else indoor.
     - `outside_high` = extra guard: outdoor > `temp_summer_outside` threshold (True by default if not set).
     - Transparent/perforated blind → calculate position (filtering only)
-    - Opaque blind → close fully (0%)
+    - Opaque blind → close fully (0%). Awnings extend fully (100%).
   - **Intermediate**: "not sunny?" is an **OR** of three independent sources:
     - `lux ≤ threshold` / `irradiance ≤ threshold` (only if switch ON and entity configured)
     - `weather state not in sunny list`
@@ -333,8 +333,8 @@ For roof / skylight windows (e.g. Velux) whose glazing is inclined from the hori
 | Variables                     | Default | Range | Example                                       | Description |
 | ----------------------------- | ------- | ----- | --------------------------------------------- | ----------- |
 | Indoor Temperature Entity     | `None`  |       | `climate.living_room` \| `sensor.indoor_temp` | Used for WINTER check; fallback for SUMMER when `temp_switch=OFF` |
-| Minimum Comfort Temperature   | 21      | 0-86  |                                               | WINTER threshold — below this, open 100% for solar gain |
-| Maximum Comfort Temperature   | 25      | 0-86  |                                               | SUMMER threshold — above this, close 0% to block heat |
+| Minimum Comfort Temperature   | 21      | 0-86  |                                               | WINTER threshold — below this, open 100% for solar gain (awning: 0%) |
+| Maximum Comfort Temperature   | 25      | 0-86  |                                               | SUMMER threshold — above this, close 0% to block heat (awning: 100%) |
 | Outdoor Temperature Entity    | `None`  |       | `sensor.outdoor_temp`                         | Used for SUMMER when `temp_switch=ON`; optional WINTER fallback |
 | Outdoor Temperature Threshold | `None`  |       |                                               | Extra SUMMER guard: activates only when outdoor temp also exceeds this. Inactive when not set. |
 | Use Outside Temperature (`temp_switch`) | `False` | | | `ON` → outdoor temp primary for SUMMER check. WINTER always uses indoor. |
