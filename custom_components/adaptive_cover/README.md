@@ -178,12 +178,12 @@ flowchart TD
     DDEF["default position"]
 
     WIN{"❄️ WINTER?\ntemp_winter < temp_low\ntemp_winter = inside preferred\n              outside as fallback"}
-    C100(["100% open\n☀️ capture solar heat"])
+    C100(["100% open\n(awning: 0% retracted)\n☀️ capture solar heat"])
 
     SUM{"🌡️ SUMMER?\ntemp_summer > temp_high\nAND outside_high\ntemp_summer = outside if temp_switch=ON\n              else inside\noutside_high = outside > temp_summer_outside\n              (True if not configured)"}
     TRANS{"Transparent / perforated?\n(filters only —\ncannot fully block heat)"}
     BCALC(["basic calculated\nshading / filtering only"])
-    ZERO(["0% closed\n🔒 opaque — blocks heat"])
+    ZERO(["0% closed\n(awning: 100% extended)\n🔒 opaque — blocks heat"])
 
     INTER["INTERMEDIATE\n(temp_low ≤ temp ≤ temp_high)"]
     LUX{"Not sunny? — OR of 3 conditions\n① lux ≤ threshold  (if switch ON + entity set)\n② irradiance ≤ threshold  (if switch ON + entity set)\n③ weather state not in sunny list\nAbsent/OFF sensor = neutral (False)"}
@@ -326,7 +326,7 @@ Enable via **Settings → [entry] → Configure → Climate settings**.
 | **Temperature entity** | Indoor sensor — used for WINTER check; fallback for SUMMER when `temp_switch=OFF` |
 | **Outside temperature entity** | Outdoor sensor — used for SUMMER when `temp_switch=ON`; optional WINTER fallback |
 | **Weather entity** | Temperature source when no sensor; also drives "not sunny" check |
-| **Temp low / high** | WINTER threshold (below → open 100%) / SUMMER threshold (above → close 0%) |
+| **Temp low / high** | WINTER threshold (below → open 100%, awning 0%) / SUMMER threshold (above → close 0%, awning 100%) |
 | **Use outside temperature** (`temp_switch`) | `ON` → outdoor temp is primary for SUMMER check. WINTER always uses indoor. |
 | **Outdoor temperature threshold** (`temp_summer_outside`) | Extra guard: SUMMER activates only if outdoor temp also exceeds this. Inactive when not set. |
 | **Weather condition** | States considered "sunny" — if weather state not in list → contributes "not sunny" (OR with lux + irradiance) |

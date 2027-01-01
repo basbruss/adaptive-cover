@@ -154,12 +154,12 @@ flowchart TD
     PRES -- "Non" --> PNONE["min_position ou 0%"]
 
     PRES -- "Oui" --> WCHECK{"❄️ HIVER ?\ntemp_hiver < temp_basse\ntemp_hiver = intérieur préféré\n              extérieur en fallback"}
-    WCHECK -- Oui --> OPEN["🪟 Ouverture totale (100%)\napports solaires"]
+    WCHECK -- Oui --> OPEN["🪟 Ouverture totale (100%)\nstore banne : rentré (0%)\napports solaires"]
 
     WCHECK -- Non --> SCHECK{"🌡️ ÉTÉ ?\ntemp_été > temp_haute\nET outside_high\ntemp_été = extérieur si temp_switch=ON\n           sinon intérieur\noutside_high = extérieur > seuil_été_ext\n              (True si non configuré)"}
     SCHECK -- Oui --> TRANSP{"Store transparent / perforé ?\n(filtre seulement —\nne bloque pas la chaleur)"}
     TRANSP -- "Oui\n(filtre seulement)" --> CALC
-    TRANSP -- "Non\n(opaque)" --> CLOSE["🪟 Fermeture totale (0%)\nbloquer la chaleur"]
+    TRANSP -- "Non\n(opaque)" --> CLOSE["🪟 Fermeture totale (0%)\nstore banne : déployé (100%)\nbloquer la chaleur"]
 
     SCHECK -- "Non\n(intermédiaire)" --> LIGHT{"Non ensoleillé ? — OU de 3 conditions\n① lux ≤ seuil  (si switch ON + entité configurée)\n② irradiance ≤ seuil  (si switch ON + entité configurée)\n③ état météo absent de la liste 'ensoleillé'\nCapteur absent / switch OFF = neutre"}
     LIGHT -- "Oui\n(au moins une condition vraie)" --> DEFAULT
@@ -217,13 +217,13 @@ Ce mode calcule la position en tenant compte de paramètres supplémentaires : p
 
 - **Avec présence** (ou sans entité de présence configurée) :
 
-  - **Hiver** (`temp_hiver < temp_basse`) : ouvre à 100% pour capter la chaleur solaire.
+  - **Hiver** (`temp_hiver < temp_basse`) : ouvre à 100% pour capter la chaleur solaire. Les stores bannes sont rentrés (0%).
     - `temp_hiver` = température intérieure (extérieure en fallback si intérieure non configurée).
   - **Été** (`temp_été > temp_haute` ET `outside_high`) : ferme ou atténue.
     - `temp_été` = température extérieure si `temp_switch=ON`, sinon intérieure.
     - `outside_high` = guard secondaire : extérieur > `seuil_été_ext` (True par défaut si non configuré).
     - Store transparent/perforé → position calculée (filtrage seulement)
-    - Store opaque → ferme à 0%
+    - Store opaque → ferme à 0%. Les stores bannes sont déployés (100%).
   - **Intermédiaire** : « non ensoleillé ? » est un **OU** de trois sources indépendantes :
     - `lux ≤ seuil` / `irradiance ≤ seuil` (seulement si switch ON et entité configurée)
     - `état météo absent de la liste « ensoleillé »`
@@ -329,8 +329,8 @@ Pour les fenêtres de toit / lucarnes (par ex. Velux) dont le vitrage est inclin
 | Paramètre | Défaut | Plage | Exemple | Description |
 | --------- | ------ | ----- | ------- | ----------- |
 | Entité température intérieure | `Aucune` | | `climate.salon` \| `sensor.temp_interieur` | Utilisée pour HIVER ; fallback ÉTÉ si `temp_switch=OFF` |
-| Température de confort minimale | 21 | 0-86 | | Seuil HIVER — en-dessous → ouvre 100% |
-| Température de confort maximale | 25 | 0-86 | | Seuil ÉTÉ — au-dessus → ferme 0% |
+| Température de confort minimale | 21 | 0-86 | | Seuil HIVER — en-dessous → ouvre 100% (store banne : 0%) |
+| Température de confort maximale | 25 | 0-86 | | Seuil ÉTÉ — au-dessus → ferme 0% (store banne : 100%) |
 | Entité température extérieure | `Aucune` | | `sensor.temp_exterieur` | Utilisée pour ÉTÉ si `temp_switch=ON` ; fallback HIVER |
 | Seuil température extérieure été | `Aucun` | | | Guard secondaire : ÉTÉ s'active seulement si l'extérieur dépasse aussi ce seuil. Inactif si non configuré. |
 | Utiliser la temp. extérieure (`temp_switch`) | `Faux` | | | `ON` → temp extérieure prioritaire pour le check ÉTÉ. HIVER utilise toujours l'intérieur. |

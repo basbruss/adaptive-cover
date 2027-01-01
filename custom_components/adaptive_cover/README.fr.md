@@ -177,12 +177,12 @@ flowchart TD
     DDEF["position par défaut"]
 
     WIN{"❄️ HIVER ?\ntemp_hiver < temp_basse\ntemp_hiver = intérieur préféré\n              extérieur en fallback"}
-    C100(["100 % ouvert\n☀️ capter la chaleur solaire"])
+    C100(["100 % ouvert\n(store banne : 0 % rentré)\n☀️ capter la chaleur solaire"])
 
     SUM{"🌡️ ÉTÉ ?\ntemp_été > temp_haute\nET outside_high\ntemp_été = extérieur si temp_switch=ON\n           sinon intérieur\noutside_high = extérieur > seuil_été_ext\n              (True si non configuré)"}
     TRANS{"Transparent / perforé ?\n(filtre seulement —\nne bloque pas la chaleur)"}
     BCALC(["position calculée (basique)\nfiltrage / atténuation seulement"])
-    ZERO(["0 % fermé\n🔒 opaque — bloque la chaleur"])
+    ZERO(["0 % fermé\n(store banne : 100 % déployé)\n🔒 opaque — bloque la chaleur"])
 
     INTER["INTERMÉDIAIRE\n(temp_basse ≤ temp ≤ temp_haute)"]
     LUX{"Non ensoleillé ? — OU de 3 conditions\n① lux ≤ seuil  (si switch ON + entité configurée)\n② irradiance ≤ seuil  (si switch ON + entité configurée)\n③ état météo absent de la liste 'ensoleillé'\nCapteur absent / switch OFF = neutre (False)"}
@@ -326,7 +326,7 @@ Ajouter via **Paramètres → Appareils & Services → Ajouter → Adaptive Cove
 | **Entité de température** | Capteur intérieur — utilisé pour HIVER ; fallback ÉTÉ si `temp_switch=OFF` |
 | **Entité de température extérieure** | Capteur extérieur — utilisé pour ÉTÉ si `temp_switch=ON` ; fallback HIVER |
 | **Entité météo** | Source de température si pas de capteur ; pilote aussi le check « non ensoleillé » |
-| **Temp basse / haute** | Seuil HIVER (en-dessous → ouvre 100%) / Seuil ÉTÉ (au-dessus → ferme 0%) |
+| **Temp basse / haute** | Seuil HIVER (en-dessous → ouvre 100%, store banne 0%) / Seuil ÉTÉ (au-dessus → ferme 0%, store banne 100%) |
 | **Utiliser la température extérieure** (`temp_switch`) | `ON` → temp extérieure prioritaire pour le check ÉTÉ. HIVER utilise toujours l'intérieur. |
 | **Seuil température extérieure été** (`temp_summer_outside`) | Guard secondaire : ÉTÉ ne s'active que si l'extérieur dépasse aussi ce seuil. Inactif si non configuré. |
 | **Conditions météo** | États « ensoleillé » — état absent de cette liste → contribue « non ensoleillé » (OU avec lux + irradiance) |

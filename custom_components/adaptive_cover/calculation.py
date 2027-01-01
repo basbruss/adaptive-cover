@@ -466,14 +466,18 @@ class ClimateCoverState(NormalCoverState):
                  branch is also how the cover reaches its after-dark
                  position, since valid=False at night too.
         2. Sun in window (cover.valid=True)
-           a. WINTER  → 100% open
-           b. SUMMER  → 0% closed (opaque) or basic (transparent)
+           a. WINTER  → 100% open (awning: 0% retracted)
+           b. SUMMER  → 0% closed (awning: 100% extended) when opaque,
+                        or basic (transparent)
            c. INTERMEDIATE
                   overcast / low lux / low irradiance → default
                   sunny → basic calculated
         """
 
         is_summer = self.climate_data.is_summer
+        # An awning's position is its extension, so a higher value means more
+        # shade: the opposite of the other cover types. See #542.
+        is_awning = isinstance(self.cover, AdaptiveHorizontalCover)
 
         if not self.cover.valid:
             default = self.cover.default_for_season(
@@ -486,10 +490,11 @@ class ClimateCoverState(NormalCoverState):
             return default
 
         if not is_summer and self.climate_data.is_winter:
+            position = 0 if is_awning else 100
             self.cover.logger.debug(
-                "n_w_p(): Winter and sun is in front of window = use 100"
+                "n_w_p(): Winter and sun is in front of window = use %s", position
             )
-            return 100
+            return position
 
         if is_summer:
             if self.climate_data.transparent_blind:
@@ -506,10 +511,11 @@ class ClimateCoverState(NormalCoverState):
                     "n_w_p(): Summer + transparent blind → basic (shade only)"
                 )
                 return super().get_state()
+            position = 100 if is_awning else 0
             self.cover.logger.debug(
-                "n_w_p(): Summer + opaque blind → 0% (fully closed)"
+                "n_w_p(): Summer + opaque blind → %s (full shade)", position
             )
-            return 0
+            return position
 
         if (
             self.climate_data.lux
